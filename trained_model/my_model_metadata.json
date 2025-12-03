@@ -1,0 +1,29 @@
+{
+  "model_name": "my_model",
+  "model_type": "xgboost",
+  "target_column": "target",
+  "scaler_type": "standard",
+  "feature_names": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "metrics": {
+    "accuracy": 0.819672131147541,
+    "precision": 0.8236468343697003,
+    "recall": 0.819672131147541,
+    "f1_score": 0.819672131147541,
+    "roc_auc": 0.9073275862068966
+  },
+  "trained_at": "2025-12-03T22:13:57.229581"
+}

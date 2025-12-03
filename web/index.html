@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightLab - No Code ML Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">🔬 InsightLab</h1>
+                <p class="tagline">Train powerful ML models without writing code</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Section 1: File Upload -->
+        <section class="card" id="uploadSection">
+            <div class="card-header">
+                <h2>📁 Step 1: Upload Your Dataset</h2>
+                <p>Upload a CSV file to get started</p>
+            </div>
+            <div class="card-body">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📤</div>
+                    <p class="upload-text">Drag & drop your CSV file here</p>
+                    <p class="upload-subtext">or</p>
+                    <label for="fileInput" class="btn btn-primary">Browse Files</label>
+                    <input type="file" id="fileInput" accept=".csv" hidden>
+                    <p class="upload-hint">Maximum file size: 10MB</p>
+                </div>
+                <div id="fileInfo" class="file-info hidden">
+                    <div class="file-details">
+                        <p><strong>File:</strong> <span id="fileName"></span></p>
+                        <p><strong>Rows:</strong> <span id="fileRows"></span></p>
+                        <p><strong>Columns:</strong> <span id="fileColumns"></span></p>
+                    </div>
+                </div>
+                <div id="dataPreview" class="data-preview hidden">
+                    <h3 style="margin-top: 20px; margin-bottom: 10px;">📋 Data Preview (First 5 Rows)</h3>
+                    <div id="previewTable"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1.5: Data Preprocessing -->
+        <section class="card hidden" id="preprocessSection">
+            <div class="card-header">
+                <h2>🔧 Step 2: Preprocess Data</h2>
+                <p>Clean and prepare your data for training</p>
+            </div>
+            <div class="card-body">
+                <div class="preprocessing-info">
+                    <p style="margin-bottom: 15px;">The following preprocessing steps will be applied:</p>
+                    <ul style="color: var(--text-primary); margin-left: 20px; margin-bottom: 20px;">
+                        <li>✅ Handle missing values (mean for numbers, mode for categories)</li>
+                        <li>✅ Encode categorical variables (one-hot encoding)</li>
+                        <li>✅ Scale numerical features (standardization or normalization)</li>
+                        <li>✅ Split data into training (80%) and testing (20%) sets</li>
+                    </ul>
+                    <div id="preprocessStatus" class="hidden"
+                        style="padding: 15px; background: rgba(57, 255, 20, 0.1); border-left: 4px solid #39ff14; border-radius: 8px; margin-bottom: 15px;">
+                        <p style="color: #39ff14; margin: 0;"><strong>✅ Data preprocessed successfully!</strong></p>
+                        <p style="color: var(--text-secondary); margin: 5px 0 0 0; font-size: 0.9rem;">Your data is
+                            ready for model training.</p>
+                    </div>
+
+                    <!-- Preprocessing Report -->
+                    <div id="preprocessReport" class="hidden">
+                        <h3>📊 Preprocessing Report</h3>
+
+                        <!-- Statistics Summary -->
+                        <div id="preprocessStats">
+                            <div class="stat-box">
+                                <div class="metric-label">Missing Values Fixed</div>
+                                <div class="metric-value" id="missingFixed">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="metric-label">Categorical Encoded</div>
+                                <div class="metric-value" id="categoricalEncoded">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="metric-label">Numerical Scaled</div>
+                                <div class="metric-value" id="numericalScaled">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="metric-label">Final Features</div>
+                                <div class="metric-value" id="finalFeatures">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Data Comparison -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div>
+                                <h4>📥 Original Data (First 3 Rows)</h4>
+                                <div id="originalDataPreview" class="data-preview" style="margin-top: 10px;"></div>
+                            </div>
+                            <div>
+                                <h4>📤 Processed Data (First 3 Rows)</h4>
+                                <div id="processedDataPreview" class="data-preview" style="margin-top: 10px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Steps -->
+                        <div id="preprocessSteps" style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 15px;">🔍 Detailed Transformation Steps</h4>
+                            <div id="stepsList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-gradient btn-lg" id="preprocessBtn">
+                        🔧 Preprocess Data
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Model Configuration -->
+        <section class="card hidden" id="configSection">
+            <div class="card-header">
+                <h2>⚙️ Step 3: Configure Your Model</h2>
+                <p>Select target column and model type</p>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="targetColumn">🎯 Target Column (What to Predict)</label>
+                        <select id="targetColumn" class="form-select">
+                            <option value="">-- Select Target Column --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelType">🤖 ML Algorithm</label>
+                        <select id="modelType" class="form-select">
+                            <option value="random_forest">🌲 Random Forest (Best for most cases)</option>
+                            <option value="xgboost">⚡ XGBoost (Highest accuracy)</option>
+                            <option value="logistic_regression">📊 Logistic Regression (Fast)</option>
+                            <option value="svm">🎯 Support Vector Machine (Complex patterns)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scalerType">📏 Data Scaler</label>
+                        <select id="scalerType" class="form-select">
+                            <option value="standard">Standard Scaler (mean=0, std=1)</option>
+                            <option value="minmax">MinMax Scaler (values 0-1)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelName">💾 Model Name</label>
+                        <input type="text" id="modelName" class="form-input" placeholder="my_awesome_model"
+                            value="my_model">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-gradient btn-lg" id="trainBtn">
+                        🚀 Train Model
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Training Progress -->
+        <section class="card hidden" id="progressSection">
+            <div class="card-header">
+                <h2>⏳ Training in Progress...</h2>
+                <p id="progressStatus">Initializing training...</p>
+            </div>
+            <div class="card-body">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Results Dashboard -->
+        <section class="card hidden" id="resultsSection">
+            <div class="card-header">
+                <h2>✅ Training Complete!</h2>
+                <p>Your model has been trained successfully</p>
+            </div>
+            <div class="card-body">
+                <!-- Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card metric-cyan">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-label">Accuracy</div>
+                        <div class="metric-value" id="metricAccuracy">--</div>
+                    </div>
+                    <div class="metric-card metric-purple">
+                        <div class="metric-icon">📌</div>
+                        <div class="metric-label">Precision</div>
+                        <div class="metric-value" id="metricPrecision">--</div>
+                    </div>
+                    <div class="metric-card metric-pink">
+                        <div class="metric-icon">🎣</div>
+                        <div class="metric-label">Recall</div>
+                        <div class="metric-value" id="metricRecall">--</div>
+                    </div>
+                    <div class="metric-card metric-green">
+                        <div class="metric-icon">⚖️</div>
+                        <div class="metric-label">F1-Score</div>
+                        <div class="metric-value" id="metricF1">--</div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>📊 Confusion Matrix</h3>
+                        <canvas id="confusionMatrixChart"></canvas>
+                    </div>
+                    <div class="chart-container" id="rocContainer">
+                        <h3>📈 ROC Curve</h3>
+                        <canvas id="rocChart"></canvas>
+                    </div>
+                    <div class="chart-container" id="featureContainer">
+                        <h3>🔍 Feature Importance (Top 10)</h3>
+                        <canvas id="featureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Prediction Interface -->
+        <section class="card hidden" id="predictionSection">
+            <div class="card-header">
+                <h2>🔮 Make Predictions</h2>
+                <p>Enter values to predict outcomes</p>
+            </div>
+            <div class="card-body">
+                <div id="predictionForm" class="prediction-form"></div>
+                <div class="form-actions">
+                    <button class="btn btn-gradient" id="predictBtn">
+                        ✨ Predict
+                    </button>
+                </div>
+                <div id="predictionResult" class="prediction-result hidden"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>🔬 InsightLab | Built with Flask, scikit-learn, XGBoost & ❤️</p>
+        </div>
+    </footer>
+
+    <script src="app.js?v=6"></script>
+</body>
+
+</html>
